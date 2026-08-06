@@ -58,6 +58,22 @@ Chosen for four properties, all required:
 3. **Volume and a natural temporal split.** Thousands of tasks; train/holdout cuts by date.
 4. **Real drift.** Repos rename components and change labeling policy, so lesson staleness gets demonstrated on genuine data rather than a staged example.
 
+## Evaluation protocol (proposed, not yet validated)
+
+Working hypothesis for how the stream is replayed. Everything here is subject to change once we look at real label data — the point of writing it down now is that the failure modes below decide whether any measured delta means anything.
+
+**What the agent sees.** An issue as it existed at creation time: title, body, author, timestamp. It predicts component, severity, and duplicate-of. Ground truth is what maintainers eventually assigned, and it is never shown, before or after the prediction.
+
+**What must be stripped, or the answer leaks.** Labels and the events that added them. Every comment posted after issue creation — maintainers routinely write *"this is component X, dup of #123"* in plain text. The closing PR link and the fact of closure. Later edits to the issue body. Anything authored by bots.
+
+**Which issues count.** Unlabeled and sloppily labeled issues are excluded up front, by a formal rule fixed before the run — never because the agent did badly on them. Otherwise the eval set gets fitted to the result.
+
+**Time.** The stream runs in chronological order. Lessons form on earlier issues, scoring happens on later ones the agent has not seen. No shuffling: a lesson derived from the future would "predict" the past and the whole delta would be an artifact.
+
+**Floor.** A dumb baseline (tf-idf + logistic regression) runs on the same split. If the agent cannot beat it, the memory question is moot and we say so.
+
+**Open.** Label discipline varies by repository and is unverified. If it turns out to be noisy, the fix is a different repository, not a rescued metric.
+
 ## Built on prior work
 
 Assembled openly, with attribution:
